@@ -3,44 +3,51 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Xem video</title>
+  <title>Bài giảng – Lớp Tiếng Anh 9 – Thầy Bùi</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Patrick+Hand&display=swap">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <div class="topbar">
-    <div>Xin chào, <b id="who"></b></div>
-    <button id="logout">Đăng xuất</button>
-  </div>
+  <main class="board">
+    <div class="head chalk">
+      <span>Xin chào, <span class="who" id="who"></span>!</span>
+      <button class="chalk-btn small" id="logout">Ra khỏi lớp</button>
+    </div>
 
-  <div class="layout">
     <section id="listView">
-      <h2>Danh sách video</h2>
-      <div class="list" id="list"></div>
+      <h2 class="heading chalk">Bài giảng hôm nay</h2>
+      <ul class="list chalk" id="list"></ul>
+      <div class="signature">
+        <div><small>Chúc các em ôn thi thật tốt, đạt điểm thật cao!</small><b>Thầy Bùi</b></div>
+      </div>
     </section>
 
     <section id="playerView" hidden>
       <div class="title-row">
-        <button id="back">← Danh sách</button>
-        <h2 id="title"></h2>
+        <button class="chalk-btn small" id="back">← Danh sách</button>
+        <h2 id="title" class="chalk"></h2>
       </div>
-      <div class="rules">
+      <div class="rules chalk">
         <b>Lưu ý:</b> Trong khi xem, <b>không được</b> chuyển sang tab khác, thu nhỏ trình duyệt hay mở ứng dụng khác.
-        Nếu rời khỏi trang, video sẽ <b>tự động quay về từ đầu</b>. Không được tua nhanh qua phần chưa xem.
+        Nếu rời khỏi trang, video sẽ <b>tự động quay về từ đầu</b>. Không tua nhanh được qua phần chưa xem.
       </div>
       <div class="player-wrap">
         <video id="video" controls playsinline preload="metadata"
                controlslist="nodownload noplaybackrate noremoteplayback" disablepictureinpicture></video>
         <div class="watermark" id="wm"></div>
       </div>
-      <div class="progress" id="progress"></div>
+      <div class="progress chalk" id="progress"></div>
     </section>
-  </div>
+  </main>
+  <div class="tray" aria-hidden="true"><i class="c1"></i><i class="c2"></i><i class="c3"></i><i class="eraser"></i></div>
 
   <div class="overlay" id="overlay">
-    <div class="card">
-      <h1>⚠️ Bạn đã rời khỏi trang</h1>
-      <p class="muted" id="overlayMsg"></p>
-      <button id="resume">Xem lại từ đầu</button>
+    <div class="board">
+      <h1 class="chalk">Ơ kìa, em vừa rời lớp!</h1>
+      <p class="chalk" id="overlayMsg"></p>
+      <button class="chalk-btn" id="resume">Xem lại từ đầu</button>
     </div>
   </div>
 
@@ -60,9 +67,9 @@ let started = false;  // đã bấm phát chưa
 
 $('who').textContent = hoten;
 $('wm').textContent = hoten;
-if (!APP_DATA.videos.length) $('list').textContent = 'Chưa có video nào.';
+if (!APP_DATA.videos.length) $('list').textContent = 'Thầy chưa đăng bài giảng nào.';
 APP_DATA.videos.forEach((v) => {
-  const el = document.createElement('div');
+  const el = document.createElement('li');
   el.className = 'item';
   el.innerHTML = '<span></span><span class="go">Xem ▶</span>';
   el.firstChild.textContent = v.title;
@@ -118,7 +125,7 @@ video.addEventListener('ended', () => {
     loadPart(part + 1, true);
   } else {
     started = false;
-    $('progress').textContent = '✅ Bạn đã xem hết video.';
+    $('progress').textContent = '✔ Em đã xem hết bài. Giỏi lắm!';
   }
 });
 
@@ -130,7 +137,7 @@ function violation() {
   maxWatched = 0; started = false;
   if (part !== 0) loadPart(0, false); else video.currentTime = 0;
   $('overlayMsg').textContent =
-    `Bạn đã rời khỏi trang lúc ${fmt(at)}. Video đã được đưa về từ đầu. Hãy ở lại trang này cho đến khi xem xong.`;
+    `Em đã rời khỏi trang lúc ${fmt(at)}. Video đã được đưa về từ đầu. Em nhớ ở lại trang này cho đến khi xem xong nhé.`;
   $('overlay').classList.add('show');
 }
 document.addEventListener('visibilitychange', () => { if (document.hidden) violation(); }); // đổi tab, thu nhỏ, khoá máy

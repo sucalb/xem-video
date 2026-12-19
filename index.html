@@ -3,24 +3,48 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Đăng nhập xem video</title>
+  <title>Lớp ôn thi Tiếng Anh 9 – Thầy Bùi</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Patrick+Hand&display=swap">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <div class="center">
-    <form class="card" id="form">
-      <h1>Xem video bài giảng</h1>
-      <p class="muted">Nhập đúng họ và tên (có dấu) đã đăng ký để vào xem.</p>
-      <label for="name">Họ và tên</label>
-      <input id="name" autocomplete="name" placeholder="VD: Nguyễn Văn An" required autofocus>
-      <button id="btn" type="submit">Vào xem</button>
-      <div class="error" id="err"></div>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <filter id="chalk-edge"><feTurbulence type="fractalNoise" baseFrequency="0.75" numOctaves="2" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="2.4"/></filter>
+  </svg>
+
+  <main class="board">
+    <div class="date chalk"><span id="today"></span><span>Môn: Tiếng Anh 9</span></div>
+
+    <div class="doodle stars" aria-hidden="true">★<br>&nbsp;&nbsp;☆<br>★</div>
+    <div class="doodle ten chalk" aria-hidden="true">10</div>
+
+    <h1 class="wish chalk rough">
+      Chúc các em ôn thi thật tốt,<br>
+      <span class="line2 yellow">đạt điểm thật cao!</span>
+    </h1>
+    <p class="sub chalk">Ghi đúng họ và tên (có dấu) để vào lớp xem bài giảng.</p>
+
+    <form class="login" id="form">
+      <label class="chalk" for="name">Họ và tên:</label>
+      <input id="name" autocomplete="name" placeholder="Nguyễn Văn A" required autofocus>
+      <button class="chalk-btn" id="btn" type="submit">Vào lớp →</button>
+      <div class="error" id="err" role="alert"></div>
     </form>
-  </div>
+
+    <div class="signature">
+      <div><small>Thân mến,</small><b>Thầy Bùi</b></div>
+    </div>
+  </main>
+  <div class="tray" aria-hidden="true"><i class="c1"></i><i class="c2"></i><i class="c3"></i><i class="eraser"></i></div>
+
 <script src="data.js"></script>
 <script src="common.js"></script>
 <script>
   if (sessionStorage.getItem('hoten')) location.replace('watch.html');
+  document.getElementById('today').textContent = todayVi();
 
   document.getElementById('form').addEventListener('submit', async (e) => {
     e.preventDefault();
@@ -32,7 +56,7 @@
       sessionStorage.setItem('hoten', pretty);
       location.href = 'watch.html';
     } else {
-      err.textContent = 'Họ tên không có trong danh sách. Vui lòng kiểm tra lại (viết đúng có dấu).';
+      err.textContent = 'Tên chưa có trong danh sách lớp. Em kiểm tra lại, nhớ viết đúng dấu nhé!';
     }
   });
 </script>
