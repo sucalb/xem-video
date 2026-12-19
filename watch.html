@@ -31,15 +31,20 @@
         <h2 id="title" class="chalk"></h2>
       </div>
       <div class="rules chalk">
-        <b>Lưu ý:</b> Trong khi xem, <b>không được</b> chuyển sang tab khác, thu nhỏ trình duyệt hay mở ứng dụng khác.
-        Nếu rời khỏi trang, video sẽ <b>tự động quay về từ đầu</b>. Không tua nhanh được qua phần chưa xem.
+        <span class="long"><b>Lưu ý:</b> Trong khi xem, <b>không được</b> chuyển sang tab khác, thu nhỏ trình duyệt hay mở ứng dụng khác.
+        Nếu rời khỏi trang, video sẽ <b>tự động quay về từ đầu</b>. Không tua nhanh được qua phần chưa xem.</span>
+        <span class="short"><b>Lưu ý:</b> <b>không</b> thoát ra hay mở ứng dụng khác khi đang xem, nếu không video sẽ <b>quay về từ đầu</b>.</span>
       </div>
-      <div class="player-wrap">
+      <div class="player-wrap" id="wrap">
         <video id="video" controls playsinline preload="metadata"
                controlslist="nodownload noplaybackrate noremoteplayback" disablepictureinpicture></video>
         <div class="watermark" id="wm"></div>
       </div>
-      <div class="progress chalk" id="progress"></div>
+      <div class="under-video">
+        <div class="progress chalk" id="progress"></div>
+        <button class="chalk-btn small" id="fs">⛶ Toàn màn hình</button>
+      </div>
+      <p class="tip chalk">📱 Mẹo: bấm <b>Toàn màn hình</b> rồi xoay ngang điện thoại để đọc đề rõ hơn.</p>
     </section>
   </main>
   <div class="tray" aria-hidden="true"><i class="c1"></i><i class="c2"></i><i class="c3"></i><i class="eraser"></i></div>
@@ -66,7 +71,7 @@ let offsets = [];     // thời điểm bắt đầu của mỗi phần trên to
 let maxWatched = 0;   // vị trí xa nhất đã xem thật (tính trên toàn video) -> chặn tua vượt
 let started = false;  // đã bấm phát chưa
 
-$('who').textContent = hoten;
+$('who').textContent = hoten.split(' ').pop();   // gọi tên như thầy gọi học trò
 $('wm').textContent = hoten;
 if (!APP_DATA.videos.length) $('list').textContent = 'Thầy chưa đăng bài giảng nào.';
 APP_DATA.videos.forEach((v) => {
@@ -141,12 +146,45 @@ function violation() {
     `Em đã rời khỏi trang lúc ${fmt(at)}. Video đã được đưa về từ đầu. Em nhớ ở lại trang này cho đến khi xem xong nhé.`;
   $('overlay').classList.add('show');
 }
+// Bật/tắt toàn màn hình (nhất là trên iPhone) có thể làm trang "mất focus" trong chốc lát —
+// không tính lỗi trong lúc đó. Còn trang bị ẩn thật (đổi tab, về màn hình chính, khoá máy) thì luôn tính.
+let graceUntil = 0;
+const grace = (ms = 1500) => { graceUntil = Date.now() + ms; };
+const isFullscreen = () => !!(document.fullscreenElement || document.webkitFullscreenElement || video.webkitDisplayingFullscreen);
+['fullscreenchange', 'webkitfullscreenchange'].forEach((ev) => document.addEventListener(ev, () => grace()));
+['webkitbeginfullscreen', 'webkitendfullscreen'].forEach((ev) => video.addEventListener(ev, () => grace()));
+
 document.addEventListener('visibilitychange', () => { if (document.hidden) violation(); }); // đổi tab, thu nhỏ, khoá máy
-window.addEventListener('blur', violation);                                                  // bấm sang ứng dụng khác
+window.addEventListener('blur', () => {                                                      // bấm sang ứng dụng khác
+  if (Date.now() < graceUntil || isFullscreen()) return;
+  violation();
+});
+
+// Nút toàn màn hình: phóng cả khung (giữ tên học viên chạy trên video) và xoay ngang nếu máy cho phép
+$('fs').onclick = async () => {
+  grace(2500);
+  const wrap = $('wrap');
+  try {
+    if (wrap.requestFullscreen) await wrap.requestFullscreen({ navigationUI: 'hide' });
+    else if (wrap.webkitRequestFullscreen) wrap.webkitRequestFullscreen();
+    else if (video.webkitEnterFullscreen) return video.webkitEnterFullscreen(); // iPhone
+    if (screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(() => {});
+  } catch {
+    if (video.webkitEnterFullscreen) video.webkitEnterFullscreen();
+  }
+};
+document.addEventListener('fullscreenchange', () => {
+  if (!document.fullscreenElement && screen.orientation && screen.orientation.unlock) screen.orientation.unlock();
+});
 
 $('resume').onclick = () => { $('overlay').classList.remove('show'); video.currentTime = 0; video.play(); };
 $('back').onclick = () => {
-  if (started && !confirm('Quay lại danh sách sẽ mất tiến độ xem. Tiếp tục?')) return;
+  if (started) {
+    grace(60000);                       // hộp thoại xác nhận cũng làm mất focus
+    const ok = confirm('Quay lại danh sách sẽ mất tiến độ xem. Tiếp tục?');
+    graceUntil = 0;
+    if (!ok) return;
+  }
   closeVideo();
 };
 $('logout').onclick = () => { sessionStorage.removeItem('hoten'); location.href = 'index.html'; };
