@@ -1,0 +1,58 @@
+* { box-sizing: border-box; }
+body {
+  margin: 0; min-height: 100vh; font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  background: #f3f4f6; color: #111827;
+}
+.center { min-height: 100vh; display: grid; place-items: center; padding: 20px; }
+.card {
+  background: #fff; border-radius: 14px; box-shadow: 0 6px 30px rgba(0,0,0,.08);
+  padding: 32px; width: 100%; max-width: 420px;
+}
+h1 { font-size: 22px; margin: 0 0 6px; }
+.muted { color: #6b7280; font-size: 14px; margin: 0 0 20px; }
+label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 6px; }
+input {
+  width: 100%; padding: 12px 14px; font-size: 16px; border: 1px solid #d1d5db; border-radius: 10px; outline: none;
+}
+input:focus { border-color: #2563eb; box-shadow: 0 0 0 3px rgba(37,99,235,.15); }
+button {
+  width: 100%; margin-top: 14px; padding: 12px; font-size: 16px; font-weight: 600; border: 0; border-radius: 10px;
+  background: #2563eb; color: #fff; cursor: pointer;
+}
+button:hover { background: #1d4ed8; }
+button:disabled { opacity: .6; cursor: default; }
+.error { color: #b91c1c; font-size: 14px; margin-top: 12px; min-height: 20px; }
+
+/* Trang xem video */
+.topbar {
+  display: flex; justify-content: space-between; align-items: center; gap: 12px;
+  padding: 12px 20px; background: #111827; color: #fff;
+}
+.topbar button { width: auto; margin: 0; padding: 8px 14px; font-size: 14px; background: #374151; }
+.layout { max-width: 1100px; margin: 20px auto; padding: 0 16px; }
+.list { display: grid; gap: 10px; }
+.item {
+  background: #fff; border: 1px solid #e5e7eb; border-radius: 10px; padding: 14px 16px; cursor: pointer;
+  display: flex; justify-content: space-between; align-items: center; font-weight: 600;
+}
+.item:hover { border-color: #2563eb; }
+.rules {
+  background: #fef3c7; border: 1px solid #fcd34d; color: #78350f; border-radius: 10px; padding: 12px 16px;
+  font-size: 14px; margin-bottom: 16px; line-height: 1.5;
+}
+.player-wrap { position: relative; background: #000; border-radius: 10px; overflow: hidden; user-select: none; }
+video { width: 100%; display: block; max-height: 80vh; background: #000; }
+.watermark {
+  position: absolute; pointer-events: none; color: rgba(255,255,255,.35); font-size: 15px; font-weight: 700;
+  text-shadow: 0 0 3px rgba(0,0,0,.6); white-space: nowrap; transition: top 2s, left 2s;
+}
+.overlay {
+  position: fixed; inset: 0; background: rgba(17,24,39,.88); display: none; place-items: center; z-index: 50; padding: 20px;
+}
+.overlay.show { display: grid; }
+.overlay .card { text-align: center; }
+.title-row { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+.title-row button { width: auto; margin: 0; padding: 8px 14px; font-size: 14px; background: #6b7280; }
+.title-row h2 { margin: 0; font-size: 18px; }
+.item .go { color: #2563eb; }
+.progress { margin-top: 10px; color: #4b5563; font-size: 14px; }

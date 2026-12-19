@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Xem video</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="topbar">
+    <div>Xin chào, <b id="who"></b></div>
+    <button id="logout">Đăng xuất</button>
+  </div>
+
+  <div class="layout">
+    <section id="listView">
+      <h2>Danh sách video</h2>
+      <div class="list" id="list"></div>
+    </section>
+
+    <section id="playerView" hidden>
+      <div class="title-row">
+        <button id="back">← Danh sách</button>
+        <h2 id="title"></h2>
+      </div>
+      <div class="rules">
+        <b>Lưu ý:</b> Trong khi xem, <b>không được</b> chuyển sang tab khác, thu nhỏ trình duyệt hay mở ứng dụng khác.
+        Nếu rời khỏi trang, video sẽ <b>tự động quay về từ đầu</b>. Không được tua nhanh qua phần chưa xem.
+      </div>
+      <div class="player-wrap">
+        <video id="video" controls playsinline preload="metadata"
+               controlslist="nodownload noplaybackrate noremoteplayback" disablepictureinpicture></video>
+        <div class="watermark" id="wm"></div>
+      </div>
+      <div class="progress" id="progress"></div>
+    </section>
+  </div>
+
+  <div class="overlay" id="overlay">
+    <div class="card">
+      <h1>⚠️ Bạn đã rời khỏi trang</h1>
+      <p class="muted" id="overlayMsg"></p>
+      <button id="resume">Xem lại từ đầu</button>
+    </div>
+  </div>
+
+<script src="data.js"></script>
+<script src="common.js"></script>
+<script>
+const $ = (id) => document.getElementById(id);
+const video = $('video');
+const hoten = sessionStorage.getItem('hoten');
+if (!hoten) location.replace('index.html');
+
+let current = null;   // video đang xem { title, parts: [{ src, duration }] }
+let part = 0;         // đang ở phần thứ mấy
+let offsets = [];     // thời điểm bắt đầu của mỗi phần trên toàn video
+let maxWatched = 0;   // vị trí xa nhất đã xem thật (tính trên toàn video) -> chặn tua vượt
+let started = false;  // đã bấm phát chưa
+
+$('who').textContent = hoten;
+$('wm').textContent = hoten;
+if (!APP_DATA.videos.length) $('list').textContent = 'Chưa có video nào.';
+APP_DATA.videos.forEach((v) => {
+  const el = document.createElement('div');
+  el.className = 'item';
+  el.innerHTML = '<span></span><span class="go">Xem ▶</span>';
+  el.firstChild.textContent = v.title;
+  el.onclick = () => openVideo(v);
+  $('list').appendChild(el);
+});
+
+function openVideo(v) {
+  current = v; maxWatched = 0; started = false;
+  offsets = []; let t = 0;
+  for (const p of v.parts) { offsets.push(t); t += p.duration; }
+  $('title').textContent = v.title;
+  loadPart(0, false);
+  $('listView').hidden = true; $('playerView').hidden = false;
+}
+
+function loadPart(i, autoplay) {
+  part = i;
+  video.src = current.parts[i].src;
+  if (autoplay) video.play().catch(() => {});
+  updateProgress();
+}
+
+function closeVideo() {
+  video.pause(); video.removeAttribute('src'); video.load();
+  current = null; started = false;
+  $('playerView').hidden = true; $('listView').hidden = false;
+}
+
+const total = () => offsets[offsets.length - 1] + current.parts[current.parts.length - 1].duration;
+const globalTime = () => offsets[part] + video.currentTime;
+
+function updateProgress() {
+  if (!current) return;
+  const n = current.parts.length;
+  $('progress').textContent = `Đã xem ${fmt(globalTime())} / ${fmt(total())}` + (n > 1 ? ` · Phần ${part + 1}/${n}` : '');
+}
+
+// ---------- Chặn tua vượt ----------
+video.addEventListener('play', () => { started = true; });
+video.addEventListener('timeupdate', () => {
+  const g = globalTime();
+  if (!video.seeking && g > maxWatched && g - maxWatched < 2) maxWatched = g;
+  updateProgress();
+});
+video.addEventListener('seeking', () => {
+  if (globalTime() > maxWatched + 1) video.currentTime = Math.max(0, maxWatched - offsets[part]);
+});
+video.addEventListener('ratechange', () => { if (video.playbackRate > 1) video.playbackRate = 1; });
+video.addEventListener('ended', () => {
+  if (part < current.parts.length - 1) {          // hết phần này -> tự phát phần tiếp theo
+    maxWatched = Math.max(maxWatched, offsets[part + 1]);
+    loadPart(part + 1, true);
+  } else {
+    started = false;
+    $('progress').textContent = '✅ Bạn đã xem hết video.';
+  }
+});
+
+// ---------- Rời trang => video về đầu ----------
+function violation() {
+  if (!current || !started) return;
+  const at = globalTime();
+  video.pause();
+  maxWatched = 0; started = false;
+  if (part !== 0) loadPart(0, false); else video.currentTime = 0;
+  $('overlayMsg').textContent =
+    `Bạn đã rời khỏi trang lúc ${fmt(at)}. Video đã được đưa về từ đầu. Hãy ở lại trang này cho đến khi xem xong.`;
+  $('overlay').classList.add('show');
+}
+document.addEventListener('visibilitychange', () => { if (document.hidden) violation(); }); // đổi tab, thu nhỏ, khoá máy
+window.addEventListener('blur', violation);                                                  // bấm sang ứng dụng khác
+
+$('resume').onclick = () => { $('overlay').classList.remove('show'); video.currentTime = 0; video.play(); };
+$('back').onclick = () => {
+  if (started && !confirm('Quay lại danh sách sẽ mất tiến độ xem. Tiếp tục?')) return;
+  closeVideo();
+};
+$('logout').onclick = () => { sessionStorage.removeItem('hoten'); location.href = 'index.html'; };
+
+// Hạn chế chuột phải / lưu trang / tua bằng phím
+document.addEventListener('contextmenu', (e) => e.preventDefault());
+document.addEventListener('keydown', (e) => {
+  const k = e.key.toLowerCase();
+  if ((e.ctrlKey || e.metaKey) && ['s', 'u', 'p'].includes(k)) e.preventDefault();
+  if (k === 'f12' || (k === 'arrowright' && document.activeElement === video)) e.preventDefault();
+});
+
+// Tên học viên chạy mờ trên video
+setInterval(() => {
+  $('wm').style.top = (5 + Math.random() * 80) + '%';
+  $('wm').style.left = (5 + Math.random() * 70) + '%';
+}, 6000);
+
+function fmt(s) { s = Math.floor(s || 0); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
+</script>
+</body>
+</html>

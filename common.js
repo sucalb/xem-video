@@ -1,0 +1,11 @@
+// Chuẩn hoá họ tên giống hệt capnhat.py: bỏ khoảng trắng thừa, chữ thường, giữ dấu tiếng Việt.
+function normalizeName(s) {
+  return String(s || '').normalize('NFC').trim().replace(/\s+/g, ' ').toLowerCase();
+}
+
+// Băm SHA-256 (muối + tên) để danh sách trên web không lộ họ tên thật.
+async function hashName(name) {
+  const data = new TextEncoder().encode(APP_DATA.salt + normalizeName(name));
+  const buf = await crypto.subtle.digest('SHA-256', data);
+  return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('');
+}

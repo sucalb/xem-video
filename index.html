@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Đăng nhập xem video</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="center">
+    <form class="card" id="form">
+      <h1>Xem video bài giảng</h1>
+      <p class="muted">Nhập đúng họ và tên (có dấu) đã đăng ký để vào xem.</p>
+      <label for="name">Họ và tên</label>
+      <input id="name" autocomplete="name" placeholder="VD: Nguyễn Văn An" required autofocus>
+      <button id="btn" type="submit">Vào xem</button>
+      <div class="error" id="err"></div>
+    </form>
+  </div>
+<script src="data.js"></script>
+<script src="common.js"></script>
+<script>
+  if (sessionStorage.getItem('hoten')) location.replace('watch.html');
+
+  document.getElementById('form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const err = document.getElementById('err');
+    const raw = document.getElementById('name').value;
+    err.textContent = '';
+    if (APP_DATA.students.includes(await hashName(raw))) {
+      const pretty = normalizeName(raw).split(' ').map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
+      sessionStorage.setItem('hoten', pretty);
+      location.href = 'watch.html';
+    } else {
+      err.textContent = 'Họ tên không có trong danh sách. Vui lòng kiểm tra lại (viết đúng có dấu).';
+    }
+  });
+</script>
+</body>
+</html>
