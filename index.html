@@ -16,7 +16,7 @@
   </svg>
 
   <main class="board">
-    <div class="date chalk"><span id="today"></span><span>Môn: Tiếng Anh 9</span></div>
+    <div class="date chalk"><span>Chủ Nhật, ngày 20 tháng 12 năm 2026</span><span>Môn: Tiếng Anh 9</span></div>
 
     <div class="doodle stars" aria-hidden="true">★<br>&nbsp;&nbsp;☆<br>★</div>
     <div class="doodle ten chalk" aria-hidden="true">10</div>
@@ -35,6 +35,7 @@
     </form>
 
     <div class="signature">
+        <figure class="chibi"><span class="bubble chalk">Cố lên nhé!</span><img src="chibi.svg" alt="Hình chibi thầy Bùi"></figure>
       <div><small>Thân mến,</small><b>Thầy Bùi</b></div>
     </div>
   </main>
@@ -44,7 +45,6 @@
 <script src="common.js"></script>
 <script>
   if (sessionStorage.getItem('hoten')) location.replace('watch.html');
-  document.getElementById('today').textContent = todayVi();
 
   document.getElementById('form').addEventListener('submit', async (e) => {
     e.preventDefault();

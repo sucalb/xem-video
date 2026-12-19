@@ -176,3 +176,12 @@ video { width: 100%; display: block; max-height: 74vh; background: #000; }
   .tray .eraser { width: 60px; }
 }
 @media (prefers-reduced-motion: reduce) { .watermark { transition: none; } }
+
+/* ---------- Chibi thầy Bùi ---------- */
+.signature { align-items: flex-end; gap: clamp(4px, 1.5vw, 18px); }
+.chibi { position: relative; margin: 0; width: clamp(130px, 19vw, 210px); flex: none; }
+.chibi img { display: block; width: 100%; height: auto; }
+.bubble {
+  position: absolute; left: -8%; top: -14%; white-space: nowrap; font-size: clamp(15px, 1.7vw, 20px); color: var(--yellow);
+  padding: 2px 10px; border: 2px solid rgba(246, 226, 127, .7); border-radius: 16px 14px 16px 4px; transform: rotate(-6deg);
+}
